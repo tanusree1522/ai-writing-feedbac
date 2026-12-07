@@ -1,0 +1,34 @@
+# Render "Blueprint": describes how to deploy the app as one web service.
+# The server builds the React app and then serves both the pages and the API,
+# so everything lives at one address and no CORS setup is needed.
+# Database settings marked `sync: false` are typed into the Render dashboard
+# when the Blueprint is first created, so no secrets are stored in this file.
+services:
+  - type: web
+    name: ai-writing-feedback
+    runtime: node
+    plan: free
+    buildCommand: cd client && npm install && npm run build && cd ../server && npm install
+    startCommand: cd server && npm run db:init && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FEEDBACK_MODE
+        value: mock
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_SSL_CA
+        sync: false

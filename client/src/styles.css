@@ -75,3 +75,4 @@ ul.plain li { padding: 8px 0; border-bottom: 1px solid var(--border); }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
 th { color: var(--muted); font-weight: 500; }
+.notice { margin-top: 20px; font-size: 0.8rem; line-height: 1.4; }

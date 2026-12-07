@@ -61,6 +61,11 @@ export default function AuthPage() {
       <button className="link" onClick={() => setMode(isRegister ? "signin" : "register")}>
         {isRegister ? "Already have an account? Sign in" : "New here? Create an account"}
       </button>
+      <p className="muted notice">
+        This is a student portfolio project. Please don't submit personal or sensitive
+        writing. What you do in the app (not your writing) is logged to show how the
+        dashboard works, and you can ask for your account to be deleted at any time.
+      </p>
     </div>
   );
 }

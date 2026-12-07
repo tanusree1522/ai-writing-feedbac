@@ -95,6 +95,18 @@ pip install -r scripts/requirements.txt
 $env:EXPORT_SALT="some-long-secret"; python scripts/export_events.py --out events.csv --since 2027-01-01
 ```
 
+## Deploy
+
+The app deploys as **one web service on Render**: the server builds the React app and serves both the pages and the API. The database is a free hosted **MySQL on Aiven**.
+
+1. **Database (Aiven):** create a free MySQL service. From its *Overview* page, note the host, port, user, password and database name, and download the **CA certificate**.
+2. **Web service (Render):** choose *New → Blueprint* and pick this repository. Render reads `render.yaml` and asks for the database settings:
+   - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`: copied from Aiven
+   - `DB_SSL_CA`: paste the whole text of the CA certificate file, so the connection is encrypted and verified
+3. Render builds the app, creates the tables (`npm run db:init`) and starts it. `JWT_SECRET` is generated automatically.
+
+`FEEDBACK_MODE` starts as `mock`. To give users real AI feedback, set it to `claude` and add `ANTHROPIC_API_KEY` in the Render dashboard. The free plan sleeps after 15 minutes without visitors, so the first page load after a break takes about a minute.
+
 ## Privacy decisions
 
 - The event log never contains the student's writing, only event types and small facts such as word counts.
