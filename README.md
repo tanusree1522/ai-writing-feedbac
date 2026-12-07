@@ -1,6 +1,6 @@
 # AI Writing Feedback
 
-![CI](https://github.com/tanusree1522/ai-writing-feedback/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/tanusree1522/ai-writing-feedbac/actions/workflows/ci.yml/badge.svg)
 
 A web app where students submit a draft and get feedback on it from a large language model, and instructors see how the class is using the tool. It logs what users do (without storing their writing in the log) so the data can support learning-analytics research.
 
