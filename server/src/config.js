@@ -21,5 +21,9 @@ export const config = {
     user: required("DB_USER"),
     password: required("DB_PASSWORD"),
     database: required("DB_NAME"),
+    // MySQL 8's default login method needs the server's public key. Fetching it
+    // over an unencrypted connection is only safe when the database runs on the
+    // same machine (local Docker, CI), so this is off unless .env turns it on.
+    allowPublicKeyRetrieval: process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === "true",
   },
 };

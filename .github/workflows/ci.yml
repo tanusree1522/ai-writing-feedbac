@@ -29,6 +29,7 @@ jobs:
       DB_USER: feedback_app
       DB_PASSWORD: ci-password
       DB_NAME: writing_feedback
+      DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"
       JWT_SECRET: ci-only-secret
       FEEDBACK_MODE: mock
       EXPORT_SALT: ci-only-salt
