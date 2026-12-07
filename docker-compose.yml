@@ -1,0 +1,17 @@
+# Local MySQL for development. Start it with: docker compose up -d
+# The user, password and database match server/.env.example.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root-change-me
+      MYSQL_DATABASE: writing_feedback
+      MYSQL_USER: feedback_app
+      MYSQL_PASSWORD: change-me
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+volumes:
+  mysql-data:

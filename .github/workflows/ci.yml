@@ -1,0 +1,61 @@
+# Runs on every push and pull request: API tests against a real MySQL
+# database, the Python export script, and a production build of the React app.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: writing_feedback
+          MYSQL_USER: feedback_app
+          MYSQL_PASSWORD: ci-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: feedback_app
+      DB_PASSWORD: ci-password
+      DB_NAME: writing_feedback
+      JWT_SECRET: ci-only-secret
+      FEEDBACK_MODE: mock
+      EXPORT_SALT: ci-only-salt
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r ../scripts/requirements.txt
+      - run: python ../scripts/export_events.py --out /tmp/events.csv && head -5 /tmp/events.csv
+
+  client:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
