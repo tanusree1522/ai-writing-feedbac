@@ -11,15 +11,23 @@ function required(name) {
 }
 
 /**
- * Encrypted (TLS) database connection, needed for hosted databases such as Aiven.
- * DB_SSL_CA holds the provider's CA certificate (the text of the .pem file),
- * so the app can check it is talking to the real database server.
+ * Encrypted (TLS) connection, needed for hosted databases.
+ * - DB_SSL=true: the provider uses a standard public certificate (e.g. TiDB Cloud),
+ *   which Node.js can check by itself.
+ * - DB_SSL_CA: the provider's own CA certificate (the text of its .pem file),
+ *   for providers with private certificates (e.g. Aiven).
+ * Either way the certificate is verified, so the app knows it reached the real server.
  */
 function sslSettings() {
   const ca = process.env.DB_SSL_CA;
-  if (!ca) return undefined;
-  // Some dashboards store line breaks as the two characters "\n"; turn them back.
-  return { ca: ca.replace(/\\n/g, "\n"), rejectUnauthorized: true };
+  if (ca) {
+    // Some dashboards store line breaks as the two characters "\n"; turn them back.
+    return { ca: ca.replace(/\\n/g, "\n"), rejectUnauthorized: true };
+  }
+  if (process.env.DB_SSL === "true") {
+    return { minVersion: "TLSv1.2", rejectUnauthorized: true };
+  }
+  return undefined;
 }
 
 export const config = {

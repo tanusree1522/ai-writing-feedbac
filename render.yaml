@@ -30,5 +30,7 @@ services:
         sync: false
       - key: DB_NAME
         sync: false
-      - key: DB_SSL_CA
-        sync: false
+      # TiDB Cloud uses a standard public certificate, so this is all it needs.
+      # For a provider with its own certificate, add DB_SSL_CA in the dashboard instead.
+      - key: DB_SSL
+        value: "true"
