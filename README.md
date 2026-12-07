@@ -6,6 +6,10 @@ A web app where students submit a draft and get feedback on it from a large lang
 
 **Stack:** React (Vite) · Node.js / Express · MySQL · Claude API · Chart.js · Python (data export) · GitHub Actions
 
+## Why I built this
+
+I wanted to learn how to build the kind of tool that learning-technology researchers use: one that gives students AI feedback while it is useful to them, and that also gives instructors and researchers trustworthy data on how students use it. That meant handling the full stack, from accounts and roles to prompt design, activity logging, privacy and charts, rather than just calling an AI model from a script.
+
 ## Features
 
 | Area | What it does | Where to look |
@@ -19,20 +23,29 @@ A web app where students submit a draft and get feedback on it from a large lang
 
 ## Run it locally
 
-You need Node.js 20+ and MySQL 8, either a local install or Docker.
+You need Node.js 20+ and MySQL 8, either a local install or Docker Desktop.
+
+**1. Start MySQL** (or use your own and edit `server/.env` to match):
 
 ```bash
-# 1. Start MySQL (or use your own and edit server/.env to match)
 docker compose up -d
+```
 
-# 2. Start the API
+**2. Start the API:**
+
+```bash
 cd server
 cp .env.example .env        # then set JWT_SECRET to a long random string
 npm install
 npm run db:init             # creates the tables
 npm run dev                 # http://localhost:4000
+```
 
-# 3. Start the web app (in a second terminal)
+On Windows PowerShell, use `copy .env.example .env` for the second line. The other commands are the same.
+
+**3. Start the web app** in a second terminal:
+
+```bash
 cd client
 npm install
 npm run dev                 # http://localhost:5173
@@ -50,18 +63,36 @@ After that, admins can change other users' roles with `PATCH /api/admin/users/:i
 
 ## Run the tests
 
-The tests need the MySQL database from step 1:
+The tests need the MySQL database from step 1.
+
+macOS / Linux:
 
 ```bash
 cd server
 FEEDBACK_MODE=mock npm test
 ```
 
+Windows PowerShell:
+
+```powershell
+cd server
+$env:FEEDBACK_MODE="mock"; npm test
+```
+
 ## Export the activity log for analysis
+
+macOS / Linux:
 
 ```bash
 pip install -r scripts/requirements.txt
 EXPORT_SALT=some-long-secret python scripts/export_events.py --out events.csv --since 2027-01-01
+```
+
+Windows PowerShell:
+
+```powershell
+pip install -r scripts/requirements.txt
+$env:EXPORT_SALT="some-long-secret"; python scripts/export_events.py --out events.csv --since 2027-01-01
 ```
 
 ## Privacy decisions
@@ -75,6 +106,12 @@ EXPORT_SALT=some-long-secret python scripts/export_events.py --out events.csv --
 ## Changing the AI prompt
 
 Prompts live in `server/src/prompts/`. To try a new version, copy `writing-feedback.v1.js` to `v2`, edit it, and import the new file in `services/feedback.js`. Each feedback row records the prompt version that produced it, so the dashboard can compare average scores across versions.
+
+## Problems I solved
+
+- **Tests never ran in CI.** The first GitHub Actions run failed with `Cannot find module .../server/test`. Node 22 treats the arguments to `node --test` as file patterns, so a folder name no longer works. I changed the script to `node --test "test/**/*.test.js"`.
+- **MySQL 8 refused the login.** The next run failed before any test started, with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`. MySQL 8's default login method needs the server's public key, and the driver won't fetch it over an unencrypted connection unless you allow it. Allowing it is safe only when the database runs on the same machine, so I added a `DB_ALLOW_PUBLIC_KEY_RETRIEVAL` setting that is off by default and on only for local development and CI. A remote database should use TLS instead.
+- **Keeping research data safe to share.** I kept the writing itself out of the event log, limited which event types the browser may send, and made the export script replace user IDs with salted pseudonyms.
 
 ## Roadmap
 
